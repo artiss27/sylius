@@ -1,0 +1,18 @@
+{% import '@SyliusAdmin/shared/helper/translations.html.twig' as translations %}
+
+{# Override vendor template to render all fields from the translation form (so extended fields show up) #}
+
+{% set form = hookable_metadata.context.form %}
+{% set prefixes = hookable_metadata.prefixes %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">
+            {{ 'sylius.ui.translations'|trans }}
+        </h2>
+    </div>
+    <div class="">
+        {# Render every field present in the translation form, including fields added by form extensions #}
+        {{ translations.default(form.translations) }}
+    </div>
+</div>

@@ -1,0 +1,98 @@
+services:
+  php:
+    user: root
+    build:
+      context: ./docker/php
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+        INSTALL_XDEBUG: ${INSTALL_XDEBUG:-false}
+    environment:
+      APP_ENV: dev
+      PHP_IDE_CONFIG: serverName=sylius
+      XDEBUG_MODE: "${XDEBUG_MODE:-off}"
+      COMPOSER_MEMORY_LIMIT: -1
+    volumes:
+      - ./app:/app:cached
+      - ./docker/php/conf.d/app.ini:/usr/local/etc/php/conf.d/app.ini:ro
+      - composer_cache:/home/app/.composer/cache
+      - vendor_cache:/app/vendor
+      - var_cache:/app/var
+    depends_on:
+      - db
+      - redis
+      - meili
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: [ "CMD", "php", "-r", "echo 'ok';" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  nginx:
+    image: nginx:1.26-alpine
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./app/public:/app/public:ro
+      - ./app/public/build:/app/public/build:ro
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      php:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-sylius}
+      POSTGRES_USER: ${DB_USER:-sylius}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sylius}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+  meili:
+    image: getmeili/meilisearch:v1.16.0
+    environment:
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-dev_master_key}
+    ports:
+      - "${MEILI_PORT:-7700}:7700"
+    volumes:
+      - meili:/meili_data
+
+  mailpit:
+    image: axllent/mailpit:v1.27.1
+    environment:
+      MP_UI_BIND_ADDR: 0.0.0.0:8025
+      MP_SMTP_BIND_ADDR: 0.0.0.0:1025
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+
+  node:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./app:/app
+      - node_modules_cache:/app/node_modules
+    entrypoint: ["/bin/sh", "-lc"]
+    command: |
+      "corepack enable && yarn install --frozen-lockfile || yarn install && yarn dev"
+
+volumes:
+  pgdata:
+  meili:
+  vendor_cache:
+  var_cache:
+  node_modules_cache:
+  composer_cache:

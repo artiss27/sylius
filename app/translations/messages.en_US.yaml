@@ -1,0 +1,9 @@
+# General admin messages (en_US)
+# Add commonly used admin UI labels here
+sylius.ui.catalog: 'Catalog'
+sylius.ui.groups: 'Groups'
+sylius.ui.settings: 'Settings'
+sylius.ui.administrators: 'Administrators'
+Men: 'Men'
+Edit: 'Edit'
+

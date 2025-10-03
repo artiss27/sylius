@@ -1,0 +1,15 @@
+# English translations for admin.taxon (en_US)
+# Place in app/translations so project-level overrides vendor translations
+h1: 'Taxon'
+short_description: 'Short description'
+seo_text_top: 'SEO text (top)'
+seo_text_bottom: 'SEO text (bottom)'
+meta_title: 'Meta title'
+meta_description: 'Meta description'
+breadcrumbs_title: 'Breadcrumbs title'
+badge: 'Badge'
+meta_title_template: 'Meta title template'
+meta_description_template: 'Meta description template'
+og_title_template: 'Open Graph title template'
+og_description_template: 'Open Graph description template'
+

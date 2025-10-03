@@ -1,0 +1,6 @@
+#doctrine:
+#    dbal:
+#        logging: false     # не пишем каждый SQL
+#        profiling: false   # не строим профайлы для каждого SQL
+#    orm:
+#        auto_generate_proxy_classes: true

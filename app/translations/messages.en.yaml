@@ -1,0 +1,9 @@
+# General admin messages (en)
+# Fallback messages for en locale
+sylius.ui.catalog: 'Catalog'
+sylius.ui.groups: 'Groups'
+sylius.ui.settings: 'Settings'
+sylius.ui.administrators: 'Administrators'
+Men: 'Men'
+Edit: 'Edit'
+
